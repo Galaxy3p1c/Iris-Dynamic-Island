@@ -1,0 +1,22 @@
+[package]
+name = "macdock"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gtk4 = { version = "0.9", features = ["v4_10"] }
+gtk4-layer-shell = { version = "0.4", optional = true }
+adw = { package = "libadwaita", version = "0.7" }
+zbus = "4.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1.11", features = ["v4"] }
+glib = "0.20"
+gio = "0.20"
+
+[features]
+default = ["wayland"]
+wayland = ["gtk4-layer-shell"]
+
+[profile.release]
+opt-level = 3
+lto = true
