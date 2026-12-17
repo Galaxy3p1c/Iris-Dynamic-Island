@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=MacDock Island
-Comment=Dynamic Island overlay for Linux
-Exec=macdock
-Icon=com.macdock.island
-Type=Application
-Categories=Utility;GNOME;GTK;
-StartupNotify=true

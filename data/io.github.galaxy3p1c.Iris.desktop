@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Iris
+GenericName=Dynamic Island
+Comment=Música, tareas y cesta de archivos en una isla flotante
+Exec=iris
+Icon=io.github.galaxy3p1c.Iris
+Type=Application
+Categories=Utility;GTK;
+Keywords=island;dynamic;music;tasks;basket;música;tareas;cesta;
+StartupNotify=false
