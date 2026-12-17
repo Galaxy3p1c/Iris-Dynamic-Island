@@ -131,6 +131,11 @@ pub fn build(app: &adw::Application) -> Rc<Island> {
     root.append(&revealer);
     window.set_content(Some(&root));
 
+    // The island's silhouette, used to cut the window where there is no
+    // compositor (radii match style.css).
+    overlay::add_shape(&compact.widget, None, f32::MAX);
+    overlay::add_shape(&panel, Some(revealer.upcast_ref()), 28.0);
+
     let island = Rc::new(Island {
         window: window.clone(),
         revealer: revealer.clone(),

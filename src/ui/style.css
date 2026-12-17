@@ -20,6 +20,13 @@ window.iris-window.background {
     box-shadow: none;
 }
 
+/* Without a compositor (X11, e.g. Xfce with compositing off) the window is
+   cut to the island's shape: shadows would only leave dark fringes. */
+window.no-compositor .island-pill,
+window.no-compositor .island-expanded {
+    box-shadow: none;
+}
+
 /* Collapsed pill */
 .island-pill {
     background-color: @iris_black;

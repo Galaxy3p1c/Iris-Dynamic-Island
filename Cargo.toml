@@ -11,7 +11,7 @@ gtk4 = { version = "0.9", features = ["v4_10"] }
 adw = { package = "libadwaita", version = "0.7" }
 gtk4-layer-shell = { version = "0.4", optional = true }
 gdk4-x11 = { version = "0.9", optional = true }
-x11rb = { version = "0.13", optional = true }
+x11rb = { version = "0.13", optional = true, features = ["shape"] }
 zbus = { version = "4.4", default-features = false, features = ["async-io"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
 uuid = { version = "1.11", features = ["v4"] }
