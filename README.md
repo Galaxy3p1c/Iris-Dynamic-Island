@@ -9,6 +9,10 @@
   Funciona en X11 y Wayland.
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/iris.png" alt="Iris: módulos de Música, Tareas y Cesta">
+</p>
+
 ---
 
 ## Instalación (un solo comando)
@@ -46,11 +50,22 @@ Desde un clon: `./install.sh [opciones]`. Con curl: `… | bash -s -- [opciones]
 
 ## Cómo se usa
 
+<p align="center">
+  <img src="docs/screenshots/pildora.png" width="440" alt="La píldora de Iris con la canción actual y las tareas pendientes">
+</p>
+
 - **Píldora:** muestra la canción que suena o, si no hay música, el logo, la hora y las tareas pendientes.
 - **Clic** en la píldora para expandir o contraer; **Esc** para contraer.
 - **Rueda del ratón** sobre la píldora para subir o bajar el volumen.
 - **Arrastra archivos** sobre la isla y se abre la Cesta.
-- Lanzar `iris` otra vez expande o contrae la isla, así que puedes asignarlo a un atajo de teclado.
+- **Desde la terminal o un atajo de teclado:**
+
+  | Comando | Efecto |
+  |---|---|
+  | `iris` | Abre Iris; si ya está abierta, expande o contrae la isla |
+  | `iris musica` | Abre la isla en Música |
+  | `iris tareas` | Abre la isla en Tareas |
+  | `iris cesta` | Abre la isla en la Cesta |
 
 ## Compatibilidad
 
@@ -105,6 +120,7 @@ Los datos de versiones anteriores (`~/.local/share/dynamic-island`, `~/.cache/dy
 - `src/storage/mod.rs`: SQLite para las tareas y la cesta.
 - `data/brand/`: logos. `data/resources/`: iconos incrustados en el binario.
 - `install.sh`: instalador de un solo comando.
+- `docs/screenshots/`: capturas del README (tomadas en Wayland con datos de ejemplo).
 
 ## Pendiente
 

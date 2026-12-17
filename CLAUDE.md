@@ -34,5 +34,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Fases 1–4 implementadas y probadas (Xvfb/X11 y Sway headless/Wayland).
 - Instalación: `install.sh` (un solo comando; instala dependencias, compila gtk4-layer-shell si falta, Rust, binario, .desktop y autostart).
 - Iconos de la interfaz incrustados con GResource (`build.rs`, `data/resources/`).
-- Pruebas: `cargo test` (storage y parseo de volumen).
+- CLI: `iris` alterna la isla; `iris musica|tareas|cesta` abre ese módulo (acción `app.show-page`).
+- Pruebas: `cargo test` (storage, parseo de volumen y argumentos).
 - Fase 5 (blur, empaquetado Flatpak/AppImage) está parcialmente iniciada.
