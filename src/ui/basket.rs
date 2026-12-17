@@ -15,6 +15,7 @@ pub struct BasketView {
     pub widget: gtk::Box,
     storage: Rc<Storage>,
     list: gtk::ListBox,
+    scrolled: gtk::ScrolledWindow,
     status: gtk::Label,
 }
 
@@ -31,13 +32,13 @@ impl BasketView {
             .spacing(4)
             .build();
         drop_area.add_css_class("basket-drop-area");
-        let icon = gtk::Image::from_icon_name("folder-download-symbolic");
+        let icon = gtk::Image::from_icon_name("iris-basket-symbolic");
         icon.set_pixel_size(24);
-        let hint = gtk::Label::new(Some("Drop files here (or onto the island)"));
+        let hint = gtk::Label::new(Some("Suelta archivos aquí (o sobre la isla)"));
         drop_area.append(&icon);
         drop_area.append(&hint);
 
-        let add = gtk::Button::with_label("Add files…");
+        let add = gtk::Button::with_label("Añadir archivos…");
         add.add_css_class("island-small-button");
         add.set_halign(gtk::Align::Center);
 
@@ -69,6 +70,7 @@ impl BasketView {
             widget,
             storage,
             list,
+            scrolled,
             status,
         });
 
@@ -87,7 +89,7 @@ impl BasketView {
     fn pick_files(self: &Rc<Self>, button: &gtk::Button) {
         let window = button.root().and_downcast::<gtk::Window>();
         let dialog = gtk::FileDialog::builder()
-            .title("Add to basket")
+            .title("Añadir a la cesta")
             .modal(true)
             .build();
         let weak = Rc::downgrade(self);
@@ -106,11 +108,11 @@ impl BasketView {
         for path in paths {
             match self.storage.add_file_to_basket(path) {
                 Ok(_) => added += 1,
-                Err(e) => self.show_status(&format!("Could not add {}: {e}", path.display())),
+                Err(e) => self.show_status(&format!("No se pudo añadir {}: {e}", path.display())),
             }
         }
         if added > 0 {
-            self.show_status(&format!("Stashed {added} item(s)"));
+            self.show_status(&format!("{added} elemento(s) guardado(s)"));
         }
         self.reload();
     }
@@ -135,13 +137,13 @@ impl BasketView {
             self.list.remove(&child);
         }
         let items = self.storage.get_basket_items().unwrap_or_else(|e| {
-            eprintln!("[island] failed to load basket: {e}");
+            eprintln!("[iris] failed to load basket: {e}");
             Vec::new()
         });
         for item in &items {
             self.list.append(&self.make_row(item));
         }
-        self.list.set_visible(!items.is_empty());
+        self.scrolled.set_visible(!items.is_empty());
     }
 
     fn make_row(self: &Rc<Self>, item: &BasketItem) -> gtk::ListBoxRow {
@@ -178,9 +180,9 @@ impl BasketView {
         text.append(&name);
         text.append(&size);
 
-        let open = icon_button("document-open-symbolic", "Open");
-        let restore = icon_button("edit-undo-symbolic", "Restore to original location");
-        let delete = icon_button("user-trash-symbolic", "Remove from basket");
+        let open = icon_button("document-open-symbolic", "Abrir");
+        let restore = icon_button("edit-undo-symbolic", "Devolver a su ubicación original");
+        let delete = icon_button("user-trash-symbolic", "Quitar de la cesta");
         for b in [&open, &restore, &delete] {
             b.add_css_class("basket-action-button");
         }
@@ -211,7 +213,7 @@ impl BasketView {
                 gio::Cancellable::NONE,
                 |res| {
                     if let Err(e) = res {
-                        eprintln!("[island] could not open file: {e}");
+                        eprintln!("[iris] could not open file: {e}");
                     }
                 },
             );
@@ -222,8 +224,8 @@ impl BasketView {
         restore.connect_clicked(move |_| {
             let Some(view) = weak.upgrade() else { return };
             match view.storage.restore_file_from_basket(id) {
-                Ok(dest) => view.show_status(&format!("Restored to {}", dest.display())),
-                Err(e) => view.show_status(&format!("Restore failed: {e}")),
+                Ok(dest) => view.show_status(&format!("Devuelto a {}", dest.display())),
+                Err(e) => view.show_status(&format!("No se pudo devolver: {e}")),
             }
             view.reload();
         });
@@ -232,7 +234,7 @@ impl BasketView {
         delete.connect_clicked(move |_| {
             let Some(view) = weak.upgrade() else { return };
             if let Err(e) = view.storage.remove_file_from_basket(id) {
-                view.show_status(&format!("Remove failed: {e}"));
+                view.show_status(&format!("No se pudo quitar: {e}"));
             }
             view.reload();
         });

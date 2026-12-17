@@ -12,6 +12,7 @@ pub struct TasksView {
     pub widget: gtk::Box,
     storage: Rc<Storage>,
     list: gtk::ListBox,
+    scrolled: gtk::ScrolledWindow,
     empty: gtk::Label,
     clear: gtk::Button,
 }
@@ -25,7 +26,7 @@ impl TasksView {
             .build();
 
         let entry = gtk::Entry::builder()
-            .placeholder_text("Add a task and press Enter…")
+            .placeholder_text("Nueva tarea y pulsa Enter…")
             .secondary_icon_name("list-add-symbolic")
             .build();
         entry.add_css_class("task-entry");
@@ -35,7 +36,7 @@ impl TasksView {
             .build();
         list.add_css_class("task-list");
 
-        let empty = gtk::Label::new(Some("No tasks yet"));
+        let empty = gtk::Label::new(Some("Sin tareas por ahora"));
         empty.add_css_class("dim-label");
         empty.set_margin_top(12);
         empty.set_margin_bottom(12);
@@ -47,7 +48,7 @@ impl TasksView {
             .hscrollbar_policy(gtk::PolicyType::Never)
             .build();
 
-        let clear = gtk::Button::with_label("Clear completed");
+        let clear = gtk::Button::with_label("Limpiar completadas");
         clear.add_css_class("flat");
         clear.add_css_class("island-small-button");
         clear.set_halign(gtk::Align::End);
@@ -61,6 +62,7 @@ impl TasksView {
             widget,
             storage,
             list,
+            scrolled,
             empty,
             clear,
         });
@@ -78,7 +80,7 @@ impl TasksView {
                         entry.set_text("");
                         view.reload();
                     }
-                    Err(e) => eprintln!("[island] failed to add task: {e}"),
+                    Err(e) => eprintln!("[iris] failed to add task: {e}"),
                 }
             }
         };
@@ -90,7 +92,7 @@ impl TasksView {
             move |_| {
                 let Some(view) = view.upgrade() else { return };
                 if let Err(e) = view.storage.clear_completed() {
-                    eprintln!("[island] failed to clear tasks: {e}");
+                    eprintln!("[iris] failed to clear tasks: {e}");
                 }
                 view.reload();
             }
@@ -105,14 +107,14 @@ impl TasksView {
             self.list.remove(&child);
         }
         let tasks = self.storage.get_tasks().unwrap_or_else(|e| {
-            eprintln!("[island] failed to load tasks: {e}");
+            eprintln!("[iris] failed to load tasks: {e}");
             Vec::new()
         });
         for task in &tasks {
             self.list.append(&self.make_row(task));
         }
         self.empty.set_visible(tasks.is_empty());
-        self.list.set_visible(!tasks.is_empty());
+        self.scrolled.set_visible(!tasks.is_empty());
         self.update_clear_button();
     }
 
@@ -146,7 +148,7 @@ impl TasksView {
         if task.completed {
             label.add_css_class("task-completed");
         }
-        let delete = icon_button("user-trash-symbolic", "Delete task");
+        let delete = icon_button("user-trash-symbolic", "Borrar tarea");
         delete.add_css_class("task-delete-button");
 
         row_box.append(&check);
@@ -160,7 +162,7 @@ impl TasksView {
             let Some(view) = weak.upgrade() else { return };
             let done = check.is_active();
             if let Err(e) = view.storage.set_task_completed(id, done) {
-                eprintln!("[island] failed to update task: {e}");
+                eprintln!("[iris] failed to update task: {e}");
                 return;
             }
             if done {
@@ -175,7 +177,7 @@ impl TasksView {
         delete.connect_clicked(move |_| {
             let Some(view) = weak.upgrade() else { return };
             if let Err(e) = view.storage.delete_task(id) {
-                eprintln!("[island] failed to delete task: {e}");
+                eprintln!("[iris] failed to delete task: {e}");
             }
             view.reload();
         });

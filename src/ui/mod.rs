@@ -9,11 +9,13 @@ use gtk::prelude::*;
 
 pub fn apply_styles() {
     let Some(display) = gtk::gdk::Display::default() else {
-        eprintln!("[island] no display available; styles not loaded");
+        eprintln!("[iris] no display available; styles not loaded");
         return;
     };
     let provider = gtk::CssProvider::new();
     provider.load_from_data(include_str!("style.css"));
+    // Brand icons (iris-*-symbolic) bundled in the binary's resources.
+    gtk::IconTheme::for_display(&display).add_resource_path("/io/github/galaxy3p1c/Iris/icons");
     gtk::style_context_add_provider_for_display(
         &display,
         &provider,

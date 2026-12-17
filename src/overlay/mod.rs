@@ -28,7 +28,7 @@ pub fn setup_overlay(window: &ApplicationWindow) {
             .is_some_and(|d| d.type_().name() == "GdkWaylandDisplay");
         if is_wayland && gtk4_layer_shell::is_supported() {
             window.init_layer_shell();
-            window.set_namespace("dynamic-island");
+            window.set_namespace("iris");
             window.set_layer(Layer::Overlay);
             // Anchored only to the top edge: the compositor centers the
             // surface horizontally and sizes it to its content.
@@ -38,7 +38,7 @@ pub fn setup_overlay(window: &ApplicationWindow) {
             // OnDemand: the island receives keyboard input when clicked (so
             // the task entry works) without stealing focus on its own.
             window.set_keyboard_mode(KeyboardMode::OnDemand);
-            eprintln!("[island] Wayland layer-shell overlay enabled");
+            eprintln!("[iris] Wayland layer-shell overlay enabled");
             return;
         }
     }
@@ -50,13 +50,13 @@ pub fn setup_overlay(window: &ApplicationWindow) {
             .unwrap_or(false);
         if is_x11 {
             x11::setup(window);
-            eprintln!("[island] X11 overlay enabled");
+            eprintln!("[iris] X11 overlay enabled");
             return;
         }
     }
 
     eprintln!(
-        "[island] this compositor does not support wlr-layer-shell; \
+        "[iris] this compositor does not support wlr-layer-shell; \
          running as a regular window"
     );
 }
@@ -88,14 +88,14 @@ mod x11 {
             let Some(surface) = x11_surface(window) else { return };
             let xid = surface.xid() as u32;
             let Ok((conn, screen)) = RustConnection::connect(None) else {
-                eprintln!("[island] could not open an X11 connection");
+                eprintln!("[iris] could not open an X11 connection");
                 return;
             };
             let conn = Rc::new(conn);
             let root = conn.setup().roots[screen].root;
 
             if let Err(e) = keep_above_and_sticky(&conn, root, xid) {
-                eprintln!("[island] failed to set X11 window state: {e}");
+                eprintln!("[iris] failed to set X11 window state: {e}");
             }
 
             // Re-center every time GTK resizes the surface (the island

@@ -10,9 +10,12 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk4::glib;
 
-pub const APP_ID: &str = "com.macdock.island";
+pub const APP_ID: &str = "io.github.galaxy3p1c.Iris";
 
 fn main() -> glib::ExitCode {
+    gtk4::gio::resources_register_include!("iris.gresource")
+        .expect("failed to register bundled resources");
+
     let app = adw::Application::builder().application_id(APP_ID).build();
 
     // The application is single-instance: launching it again while it runs

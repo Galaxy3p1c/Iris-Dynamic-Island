@@ -1,9 +1,11 @@
 //! Persistence: tasks in SQLite and the file basket on disk.
 //!
-//! - Database: `$XDG_DATA_HOME/dynamic-island/tasks.db`
-//!   (`~/.local/share/dynamic-island/tasks.db` by default).
-//! - Basket:   `$XDG_CACHE_HOME/dynamic-island/basket/`
-//!   (`~/.cache/dynamic-island/basket/` by default).
+//! - Database: `$XDG_DATA_HOME/iris/tasks.db`
+//!   (`~/.local/share/iris/tasks.db` by default).
+//! - Basket:   `$XDG_CACHE_HOME/iris/basket/`
+//!   (`~/.cache/iris/basket/` by default).
+//!
+//! Data from the old `dynamic-island` directories is moved over on first run.
 
 use std::fmt;
 use std::fs;
@@ -61,6 +63,21 @@ pub struct BasketItem {
     pub size: Option<u64>,
 }
 
+const APP_DIR: &str = "iris";
+/// Directory name used before the project was renamed to Iris.
+const LEGACY_APP_DIR: &str = "dynamic-island";
+
+/// Moves `old` to `new` when only the old directory exists. Stored basket
+/// paths keep pointing at the old location, so they are rewritten when the
+/// database is opened (see [`Storage::fix_legacy_paths`]).
+fn migrate_legacy_dir(old: &Path, new: &Path) {
+    if old.is_dir() && !new.exists() {
+        if let Err(e) = fs::rename(old, new) {
+            eprintln!("[iris] could not move {} to {}: {e}", old.display(), new.display());
+        }
+    }
+}
+
 pub struct Storage {
     conn: Connection,
     basket_path: PathBuf,
@@ -69,13 +86,11 @@ pub struct Storage {
 impl Storage {
     /// Opens the storage at the standard XDG locations.
     pub fn new() -> Result<Self> {
-        let db_path = gtk4::glib::user_data_dir()
-            .join("dynamic-island")
-            .join("tasks.db");
-        let basket_path = gtk4::glib::user_cache_dir()
-            .join("dynamic-island")
-            .join("basket");
-        Self::open_at(&db_path, &basket_path)
+        let data_dir = gtk4::glib::user_data_dir().join(APP_DIR);
+        let cache_dir = gtk4::glib::user_cache_dir().join(APP_DIR);
+        migrate_legacy_dir(&gtk4::glib::user_data_dir().join(LEGACY_APP_DIR), &data_dir);
+        migrate_legacy_dir(&gtk4::glib::user_cache_dir().join(LEGACY_APP_DIR), &cache_dir);
+        Self::open_at(&data_dir.join("tasks.db"), &cache_dir.join("basket"))
     }
 
     pub fn open_at(db_path: &Path, basket_path: &Path) -> Result<Self> {
@@ -106,6 +121,7 @@ impl Storage {
             conn,
             basket_path: basket_path.to_path_buf(),
         };
+        storage.fix_legacy_paths()?;
         storage.prune_missing_basket_files()?;
         Ok(storage)
     }
@@ -240,6 +256,25 @@ impl Storage {
         let item = self.basket_item(id)?;
         remove_path(&item.stored_path);
         self.conn.execute("DELETE FROM basket WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    /// Points basket rows stored under the legacy cache directory at the
+    /// current one (after [`migrate_legacy_dir`] moved the files).
+    fn fix_legacy_paths(&self) -> Result<()> {
+        for item in self.get_basket_items()? {
+            if item.stored_path.exists() {
+                continue;
+            }
+            let Some(name) = item.stored_path.file_name() else { continue };
+            let candidate = self.basket_path.join(name);
+            if candidate.exists() {
+                self.conn.execute(
+                    "UPDATE basket SET temp_path = ?1 WHERE id = ?2",
+                    params![candidate.to_string_lossy(), item.id],
+                )?;
+            }
+        }
         Ok(())
     }
 
@@ -406,6 +441,23 @@ mod tests {
         let restored = s.restore_file_from_basket(id).unwrap();
         assert_eq!(restored, src);
         assert_eq!(fs::read_to_string(src.join("sub/a.txt")).unwrap(), "abc");
+    }
+
+    #[test]
+    fn legacy_basket_paths_are_rewritten() {
+        let dir = TempDir::new();
+        let old_basket = dir.0.join("old/basket");
+        let s = Storage::open_at(&dir.0.join("old/tasks.db"), &old_basket).unwrap();
+        let src = dir.0.join("a.txt");
+        fs::write(&src, "x").unwrap();
+        s.add_file_to_basket(&src).unwrap();
+        drop(s);
+
+        migrate_legacy_dir(&dir.0.join("old"), &dir.0.join("new"));
+        let s = Storage::open_at(&dir.0.join("new/tasks.db"), &dir.0.join("new/basket")).unwrap();
+        let items = s.get_basket_items().unwrap();
+        assert_eq!(items.len(), 1, "item survives the move");
+        assert!(items[0].stored_path.starts_with(dir.0.join("new/basket")));
     }
 
     #[test]

@@ -1,28 +1,40 @@
 /* ------------------------------------------------------------------ */
-/* Dynamic Island — dark by default, `.light` added on light desktops   */
+/* Iris — black is the primary color, purple the secondary one.        */
+/* Palette documented in BRAND.md.                                     */
 /* ------------------------------------------------------------------ */
 
-window.island-window,
-window.island-window.background {
+@define-color iris_black      #0B0A10;  /* primary: island body        */
+@define-color iris_surface    #16131F;  /* raised surfaces              */
+@define-color iris_purple     #8B5CF6;  /* secondary: accents, logo     */
+@define-color iris_purple_lt  #B9A2FF;  /* text/icons on black          */
+@define-color iris_text       #F4F1FA;
+
+/* Tint libadwaita's own widgets (checkboxes, focus rings, selection). */
+@define-color accent_color    @iris_purple_lt;
+@define-color accent_bg_color @iris_purple;
+@define-color accent_fg_color #FFFFFF;
+
+window.iris-window,
+window.iris-window.background {
     background: transparent;
     box-shadow: none;
 }
 
 /* Collapsed pill */
 .island-pill {
-    background-color: rgba(0, 0, 0, 0.92);
+    background-color: @iris_black;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    color: white;
-    padding: 6px 16px;
+    border: 1px solid alpha(@iris_purple, 0.35);
+    color: @iris_text;
+    padding: 6px 16px 6px 12px;
     min-height: 22px;
     margin: 4px 12px 0 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    transition: background-color 200ms ease, padding 200ms ease;
+    box-shadow: 0 4px 14px alpha(black, 0.4);
+    transition: border-color 200ms ease, padding 200ms ease;
 }
 
 .island-pill:hover {
-    background-color: rgba(18, 18, 20, 0.96);
+    border-color: @iris_purple;
 }
 
 .island-pill.has-media {
@@ -35,17 +47,22 @@ window.island-window.background {
     font-feature-settings: "tnum";
 }
 
+.pill-mark {
+    color: @iris_purple;
+}
+
 .pill-art {
     border-radius: 999px;
+    color: @iris_purple_lt;
 }
 
 .pill-status {
-    color: #30d158;
+    color: @iris_purple_lt;
 }
 
 .pill-status.paused {
     color: inherit;
-    opacity: 0.6;
+    opacity: 0.5;
 }
 
 .pill-badge {
@@ -53,18 +70,19 @@ window.island-window.background {
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: @iris_purple;
+    color: white;
 }
 
 /* Expanded panel */
 .island-expanded {
-    background-color: rgba(20, 20, 22, 0.94);
+    background-color: @iris_black;
     border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid alpha(@iris_purple, 0.25);
     padding: 14px 16px 16px 16px;
     margin: 0 12px 16px 12px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    color: white;
+    box-shadow: 0 12px 32px alpha(black, 0.5);
+    color: @iris_text;
 }
 
 .island-expanded label.dim-label {
@@ -73,14 +91,19 @@ window.island-window.background {
 
 .island-switcher button {
     border-radius: 999px;
-    padding: 4px 14px;
+    padding: 4px 16px;
     min-height: 0;
     background: transparent;
-    color: inherit;
+    color: alpha(@iris_text, 0.6);
+}
+
+.island-switcher button:hover {
+    color: @iris_text;
 }
 
 .island-switcher button:checked {
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: alpha(@iris_purple, 0.22);
+    color: @iris_purple_lt;
 }
 
 .island-small-button {
@@ -88,12 +111,19 @@ window.island-window.background {
     padding: 2px 12px;
     min-height: 0;
     font-size: 12px;
+    background-color: alpha(@iris_purple, 0.18);
+    color: @iris_purple_lt;
+}
+
+.island-small-button:hover {
+    background-color: alpha(@iris_purple, 0.3);
 }
 
 /* Media */
 .media-art {
-    border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    background-color: @iris_surface;
+    color: @iris_purple;
     min-width: 64px;
     min-height: 64px;
 }
@@ -105,24 +135,29 @@ window.island-window.background {
 
 .media-artist {
     font-size: 13px;
-    opacity: 0.7;
+    color: alpha(@iris_text, 0.65);
 }
 
 .media-control-button {
     border-radius: 999px;
     min-width: 40px;
     min-height: 40px;
-    color: inherit;
+    color: @iris_text;
 }
 
 .media-control-button:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: alpha(@iris_purple, 0.18);
 }
 
 .media-play-button {
     min-width: 48px;
     min-height: 48px;
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: @iris_purple;
+    color: white;
+}
+
+.media-play-button:hover {
+    background-color: shade(@iris_purple, 1.12);
 }
 
 .media-play-button image {
@@ -131,38 +166,43 @@ window.island-window.background {
 
 .volume-button {
     border-radius: 999px;
-    color: inherit;
+    color: @iris_text;
 }
 
 .volume-scale trough {
     min-height: 6px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: @iris_surface;
 }
 
 .volume-scale highlight {
     border-radius: 999px;
-    background-color: white;
+    background-color: @iris_purple;
 }
 
 .volume-scale slider {
     min-width: 14px;
     min-height: 14px;
     margin: -5px;
-    background-color: white;
+    background-color: @iris_text;
     box-shadow: none;
 }
 
 /* Tasks */
 .task-entry {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: @iris_surface;
     border-radius: 12px;
-    color: inherit;
+    color: @iris_text;
     padding: 4px 10px;
 }
 
 .task-entry:focus-within {
-    background-color: rgba(255, 255, 255, 0.14);
+    outline: 2px solid alpha(@iris_purple, 0.7);
+    outline-offset: -2px;
+}
+
+.task-entry image {
+    color: @iris_purple_lt;
 }
 
 .task-list,
@@ -179,12 +219,12 @@ window.island-window.background {
 
 .task-list row:hover,
 .basket-list row:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: @iris_surface;
 }
 
 .task-completed {
     text-decoration: line-through;
-    opacity: 0.5;
+    opacity: 0.45;
 }
 
 .task-delete-button,
@@ -199,82 +239,32 @@ window.island-window.background {
 
 .task-delete-button:hover {
     opacity: 1;
-    color: #ff6b6b;
+    color: #ff6b8b;
 }
 
 .basket-action-button:hover {
     opacity: 1;
+    color: @iris_purple_lt;
 }
 
 /* Basket */
 .basket-drop-area {
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 2px dashed rgba(255, 255, 255, 0.2);
+    background-color: alpha(@iris_purple, 0.06);
+    border: 2px dashed alpha(@iris_purple, 0.45);
     border-radius: 16px;
     padding: 14px;
+}
+
+.basket-drop-area image {
+    color: @iris_purple;
+}
+
+.basket-list image {
+    color: @iris_purple_lt;
 }
 
 .basket-size,
 .basket-status {
     font-size: 11px;
     opacity: 0.6;
-}
-
-/* Light desktops ---------------------------------------------------- */
-
-window.light .island-pill {
-    background-color: rgba(255, 255, 255, 0.95);
-    border-color: rgba(0, 0, 0, 0.08);
-    color: #1c1c1e;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-window.light .island-pill:hover {
-    background-color: white;
-}
-
-window.light .pill-badge {
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-window.light .pill-status:not(.paused) {
-    color: #248a3d;
-}
-
-window.light .island-expanded {
-    background-color: rgba(250, 250, 252, 0.97);
-    border-color: rgba(0, 0, 0, 0.08);
-    color: #1c1c1e;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-}
-
-window.light .island-switcher button:checked,
-window.light .media-play-button,
-window.light .task-entry:focus-within {
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-window.light .media-art,
-window.light .task-entry,
-window.light .basket-drop-area,
-window.light .task-list row:hover,
-window.light .basket-list row:hover {
-    background-color: rgba(0, 0, 0, 0.04);
-}
-
-window.light .media-control-button:hover {
-    background-color: rgba(0, 0, 0, 0.08);
-}
-
-window.light .basket-drop-area {
-    border-color: rgba(0, 0, 0, 0.15);
-}
-
-window.light .volume-scale trough {
-    background-color: rgba(0, 0, 0, 0.12);
-}
-
-window.light .volume-scale highlight,
-window.light .volume-scale slider {
-    background-color: #1c1c1e;
 }

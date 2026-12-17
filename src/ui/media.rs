@@ -26,7 +26,7 @@ impl MediaHandle {
         let (Some(client), Some(bus)) = (client, bus) else { return };
         glib::spawn_future_local(async move {
             if let Err(e) = client.control(&bus, action).await {
-                eprintln!("[island] MPRIS {action:?} failed: {e}");
+                eprintln!("[iris] MPRIS {action:?} failed: {e}");
             }
         });
     }
@@ -69,7 +69,7 @@ impl ArtCache {
 pub fn set_art(image: &gtk::Image, texture: Option<&gdk::Texture>) {
     match texture {
         Some(t) => image.set_paintable(Some(t)),
-        None => image.set_icon_name(Some("audio-x-generic-symbolic")),
+        None => image.set_icon_name(Some("iris-music-symbolic")),
     }
 }
 
@@ -112,14 +112,14 @@ impl MediaView {
             .hexpand(true)
             .build();
         let title = gtk::Label::builder()
-            .label("Nothing playing")
+            .label("Nada sonando")
             .xalign(0.0)
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .max_width_chars(26)
             .build();
         title.add_css_class("media-title");
         let artist = gtk::Label::builder()
-            .label("Start a player to control it here")
+            .label("Abre un reproductor para controlarlo aquí")
             .xalign(0.0)
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .max_width_chars(30)
@@ -136,9 +136,9 @@ impl MediaView {
             .halign(gtk::Align::Center)
             .spacing(18)
             .build();
-        let prev = icon_button("media-skip-backward-symbolic", "Previous");
-        let play = icon_button("media-playback-start-symbolic", "Play/Pause");
-        let next = icon_button("media-skip-forward-symbolic", "Next");
+        let prev = icon_button("media-skip-backward-symbolic", "Anterior");
+        let play = icon_button("media-playback-start-symbolic", "Reproducir/Pausa");
+        let next = icon_button("media-skip-forward-symbolic", "Siguiente");
         for b in [&prev, &next] {
             b.add_css_class("media-control-button");
         }
@@ -154,7 +154,7 @@ impl MediaView {
             .spacing(8)
             .visible(false)
             .build();
-        let mute = icon_button("audio-volume-high-symbolic", "Mute");
+        let mute = icon_button("audio-volume-high-symbolic", "Silenciar");
         mute.add_css_class("volume-button");
         let volume_scale = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
         volume_scale.set_hexpand(true);
@@ -224,15 +224,15 @@ impl MediaView {
         match state {
             Some(s) => {
                 self.title
-                    .set_label(s.title.as_deref().unwrap_or("Unknown title"));
+                    .set_label(s.title.as_deref().unwrap_or("Título desconocido"));
                 self.artist
-                    .set_label(s.artist.as_deref().unwrap_or("Unknown artist"));
+                    .set_label(s.artist.as_deref().unwrap_or("Artista desconocido"));
                 self.set_play_icon(s.is_playing());
                 self.controls.set_sensitive(true);
             }
             None => {
-                self.title.set_label("Nothing playing");
-                self.artist.set_label("Start a player to control it here");
+                self.title.set_label("Nada sonando");
+                self.artist.set_label("Abre un reproductor para controlarlo aquí");
                 self.set_play_icon(false);
                 self.controls.set_sensitive(false);
             }
@@ -294,7 +294,7 @@ impl MediaView {
         };
         self.mute.set_icon_name(icon);
         self.mute
-            .set_tooltip_text(Some(if muted { "Unmute" } else { "Mute" }));
+            .set_tooltip_text(Some(if muted { "Activar sonido" } else { "Silenciar" }));
     }
 
     pub async fn refresh_volume(&self) {

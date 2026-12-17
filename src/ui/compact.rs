@@ -12,6 +12,7 @@ use crate::mpris::PlayerState;
 
 pub struct CompactView {
     pub widget: gtk::Box,
+    mark: gtk::Image,
     art: gtk::Image,
     art_cache: Rc<ArtCache>,
     label: gtk::Label,
@@ -29,6 +30,11 @@ impl CompactView {
         widget.add_css_class("island-pill");
         widget.set_cursor_from_name(Some("pointer"));
 
+        // The Iris mark, shown next to the clock when nothing is playing.
+        let mark = gtk::Image::from_icon_name("iris-symbolic");
+        mark.set_pixel_size(16);
+        mark.add_css_class("pill-mark");
+
         let art = gtk::Image::builder().pixel_size(22).visible(false).build();
         art.add_css_class("pill-art");
 
@@ -44,6 +50,7 @@ impl CompactView {
         let badge = gtk::Label::builder().visible(false).build();
         badge.add_css_class("pill-badge");
 
+        widget.append(&mark);
         widget.append(&art);
         widget.append(&label);
         widget.append(&status_icon);
@@ -51,6 +58,7 @@ impl CompactView {
 
         let view = Rc::new(CompactView {
             widget,
+            mark,
             art,
             art_cache: Rc::default(),
             label,
@@ -84,6 +92,7 @@ impl CompactView {
                 }
                 self.widget.add_css_class("has-media");
                 self.art.set_visible(true);
+                self.mark.set_visible(false);
             }
             None => {
                 let time = glib::DateTime::now_local()
@@ -94,6 +103,7 @@ impl CompactView {
                 self.status_icon.set_visible(false);
                 self.widget.remove_css_class("has-media");
                 self.art.set_visible(false);
+                self.mark.set_visible(true);
             }
         }
 
@@ -103,6 +113,6 @@ impl CompactView {
 
         self.badge.set_visible(pending_tasks > 0);
         self.badge.set_label(&format!("✓ {pending_tasks}"));
-        self.badge.set_tooltip_text(Some(&format!("{pending_tasks} pending task(s)")));
+        self.badge.set_tooltip_text(Some(&format!("{pending_tasks} tarea(s) pendiente(s)")));
     }
 }

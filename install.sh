@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dynamic Island (MacDock) — one-command installer.
+# Iris — one-command installer.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Ep1c-Dinamic-island/main/install.sh | bash
 #
@@ -17,8 +17,9 @@ set -euo pipefail
 REPO_URL="https://github.com/Galaxy3p1c/Ep1c-Dinamic-island.git"
 BRANCH="${ISLAND_BRANCH:-main}"
 PREFIX="${ISLAND_PREFIX:-$HOME/.local}"
-SRC_DIR="$HOME/.local/src/dynamic-island"
-APP_ID="com.macdock.island"
+SRC_DIR="$HOME/.local/src/iris"
+APP_ID="io.github.galaxy3p1c.Iris"
+LEGACY_APP_ID="com.macdock.island"
 LAYER_SHELL_TAG="v1.0.4"
 MIN_RUST="1.82"
 
@@ -38,15 +39,25 @@ info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 
-BIN="$PREFIX/bin/macdock"
+BIN="$PREFIX/bin/iris"
 DESKTOP="$PREFIX/share/applications/$APP_ID.desktop"
 ICON="$PREFIX/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 AUTOSTART_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$APP_ID.desktop"
 
-if [ "$UNINSTALL" = 1 ]; then
+# Removes an install made before the project was renamed (MacDock).
+remove_legacy() {
     pkill -x macdock 2>/dev/null || true
+    rm -f "$PREFIX/bin/macdock" \
+        "$PREFIX/share/applications/$LEGACY_APP_ID.desktop" \
+        "$PREFIX/share/icons/hicolor/scalable/apps/$LEGACY_APP_ID.svg" \
+        "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$LEGACY_APP_ID.desktop"
+}
+
+if [ "$UNINSTALL" = 1 ]; then
+    pkill -x iris 2>/dev/null || true
+    remove_legacy
     rm -f "$BIN" "$DESKTOP" "$ICON" "$AUTOSTART_FILE"
-    info "Uninstalled. Your tasks and basket are kept in ~/.local/share/dynamic-island and ~/.cache/dynamic-island."
+    info "Uninstalled. Your tasks and basket are kept in ~/.local/share/iris and ~/.cache/iris."
     exit 0
 fi
 
@@ -134,7 +145,7 @@ ensure_rust() {
 find_source() {
     local here
     here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
-    if [ -n "$here" ] && [ -f "$here/Cargo.toml" ] && grep -q 'name = "macdock"' "$here/Cargo.toml"; then
+    if [ -n "$here" ] && [ -f "$here/Cargo.toml" ] && grep -q 'name = "iris"' "$here/Cargo.toml"; then
         echo "$here"
         return
     fi
@@ -151,7 +162,7 @@ find_source() {
 }
 
 # ------------------------------------------------------------------- main
-bold "Dynamic Island installer"
+bold "Iris installer"
 install_packages
 command -v git >/dev/null 2>&1 || die "git is required."
 command -v pkg-config >/dev/null 2>&1 || die "pkg-config is required."
@@ -174,8 +185,9 @@ info "Building (this can take a few minutes the first time)…"
 (cd "$SRC" && cargo build --release --locked $FEATURES 2>/dev/null || cargo build --release $FEATURES)
 
 info "Installing into $PREFIX…"
-pkill -x macdock 2>/dev/null || true
-install -Dm755 "$SRC/target/release/macdock" "$BIN"
+pkill -x iris 2>/dev/null || true
+remove_legacy
+install -Dm755 "$SRC/target/release/iris" "$BIN"
 install -Dm644 "$SRC/data/$APP_ID.svg" "$ICON"
 mkdir -p "$(dirname "$DESKTOP")"
 sed "s|^Exec=.*|Exec=$BIN|" "$SRC/data/$APP_ID.desktop" > "$DESKTOP"
@@ -193,8 +205,8 @@ if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
     (nohup "$BIN" >/dev/null 2>&1 &) || true
 fi
 
-bold "Done! Run 'macdock' (or open \"MacDock Island\" from your app menu)."
+bold "Done! Run 'iris' (or open \"Iris\" from your app menu)."
 case ":$PATH:" in
     *":$PREFIX/bin:"*) ;;
-    *) warn "$PREFIX/bin is not in your PATH; add it to run 'macdock' from a terminal." ;;
+    *) warn "$PREFIX/bin is not in your PATH; add it to run 'iris' from a terminal." ;;
 esac

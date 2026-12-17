@@ -53,8 +53,8 @@ fn open_storage() -> Rc<Storage> {
     match Storage::new() {
         Ok(s) => Rc::new(s),
         Err(e) => {
-            eprintln!("[island] could not open storage ({e}); using a temporary one");
-            let tmp = std::env::temp_dir().join("dynamic-island");
+            eprintln!("[iris] could not open storage ({e}); using a temporary one");
+            let tmp = std::env::temp_dir().join("iris");
             Rc::new(
                 Storage::open_at(Path::new(":memory:"), &tmp.join("basket"))
                     .expect("in-memory storage"),
@@ -68,13 +68,13 @@ pub fn build(app: &adw::Application) -> Rc<Island> {
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title("Dynamic Island")
+        .title("Iris")
         .build();
-    window.add_css_class("island-window");
+    window.add_css_class("iris-window");
 
     super::apply_styles();
     overlay::setup_overlay(&window);
-    follow_color_scheme(&window);
+    force_dark();
 
     // --- Views
     let media_handle = Rc::new(MediaHandle::default());
@@ -90,14 +90,14 @@ pub fn build(app: &adw::Application) -> Rc<Island> {
         .interpolate_size(true)
         .build();
     stack
-        .add_titled(&media.widget, Some("media"), "Media")
-        .set_icon_name("audio-x-generic-symbolic");
+        .add_titled(&media.widget, Some("media"), "Música")
+        .set_icon_name("iris-music-symbolic");
     stack
-        .add_titled(&tasks.widget, Some("tasks"), "Tasks")
-        .set_icon_name("object-select-symbolic");
+        .add_titled(&tasks.widget, Some("tasks"), "Tareas")
+        .set_icon_name("iris-tasks-symbolic");
     stack
-        .add_titled(&basket.widget, Some("basket"), "Basket")
-        .set_icon_name("folder-symbolic");
+        .add_titled(&basket.widget, Some("basket"), "Cesta")
+        .set_icon_name("iris-basket-symbolic");
 
     let switcher = gtk::StackSwitcher::builder()
         .stack(&stack)
@@ -231,13 +231,13 @@ pub fn build(app: &adw::Application) -> Rc<Island> {
                         Ok(c) => {
                             handle.client.replace(Some(c));
                         }
-                        Err(e) => eprintln!("[island] D-Bus session bus unavailable: {e}"),
+                        Err(e) => eprintln!("[iris] D-Bus session bus unavailable: {e}"),
                     }
                 }
                 let client = handle.client.borrow().clone();
                 let state = match client {
                     Some(c) => c.current().await.unwrap_or_else(|e| {
-                        eprintln!("[island] MPRIS query failed: {e}");
+                        eprintln!("[iris] MPRIS query failed: {e}");
                         None
                     }),
                     None => None,
@@ -258,21 +258,8 @@ pub fn build(app: &adw::Application) -> Rc<Island> {
     island
 }
 
-/// Adds a `light` class when the desktop prefers a light color scheme.
-fn follow_color_scheme(window: &adw::ApplicationWindow) {
-    let manager = adw::StyleManager::default();
-    let apply = {
-        let window = window.downgrade();
-        move |m: &adw::StyleManager| {
-            if let Some(w) = window.upgrade() {
-                if m.is_dark() {
-                    w.remove_css_class("light");
-                } else {
-                    w.add_css_class("light");
-                }
-            }
-        }
-    };
-    apply(&manager);
-    manager.connect_dark_notify(apply);
+/// Iris is always black (the brand's primary color), whatever the desktop
+/// theme. Forcing libadwaita's dark scheme keeps its widgets consistent.
+fn force_dark() {
+    adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark);
 }

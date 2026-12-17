@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/galaxy3p1c/Iris">
+    <file>icons/scalable/actions/iris-symbolic.svg</file>
+    <file>icons/scalable/actions/iris-music-symbolic.svg</file>
+    <file>icons/scalable/actions/iris-tasks-symbolic.svg</file>
+    <file>icons/scalable/actions/iris-basket-symbolic.svg</file>
+  </gresource>
+</gresources>
