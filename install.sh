@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Iris — one-command installer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Ep1c-Dinamic-island/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Iris-Dynamic-Island/main/install.sh | bash
 #
 # or, from a clone:   ./install.sh
 #
@@ -14,7 +14,7 @@
 #   ISLAND_PREFIX    install prefix (default: ~/.local)
 set -euo pipefail
 
-REPO_URL="https://github.com/Galaxy3p1c/Ep1c-Dinamic-island.git"
+REPO_URL="https://github.com/Galaxy3p1c/Iris-Dynamic-Island.git"
 BRANCH="${ISLAND_BRANCH:-main}"
 PREFIX="${ISLAND_PREFIX:-$HOME/.local}"
 SRC_DIR="$HOME/.local/src/iris"

@@ -18,7 +18,7 @@
 ## Instalación (un solo comando)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Ep1c-Dinamic-island/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Galaxy3p1c/Iris-Dynamic-Island/main/install.sh | bash
 ```
 
 El instalador:
