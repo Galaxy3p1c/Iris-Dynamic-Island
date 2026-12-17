@@ -1,168 +1,280 @@
-window {
-    background-color: transparent;
+/* ------------------------------------------------------------------ */
+/* Dynamic Island — dark by default, `.light` added on light desktops   */
+/* ------------------------------------------------------------------ */
+
+window.island-window,
+window.island-window.background {
+    background: transparent;
+    box-shadow: none;
 }
 
+/* Collapsed pill */
 .island-pill {
-    background-color: rgba(0, 0, 0, 0.85);
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(0, 0, 0, 0.92);
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
     color: white;
-    padding: 6px 18px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    padding: 6px 16px;
+    min-height: 22px;
+    margin: 4px 12px 0 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: background-color 200ms ease, padding 200ms ease;
+}
+
+.island-pill:hover {
+    background-color: rgba(18, 18, 20, 0.96);
+}
+
+.island-pill.has-media {
+    padding: 5px 14px 5px 6px;
 }
 
 .island-pill-label {
-    font-family: "Cantarell", "Inter", sans-serif;
     font-weight: 600;
     font-size: 13px;
+    font-feature-settings: "tnum";
 }
 
+.pill-art {
+    border-radius: 999px;
+}
+
+.pill-status {
+    color: #30d158;
+}
+
+.pill-status.paused {
+    color: inherit;
+    opacity: 0.6;
+}
+
+.pill-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Expanded panel */
 .island-expanded {
-    background-color: rgba(28, 28, 30, 0.92);
+    background-color: rgba(20, 20, 22, 0.94);
     border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 16px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 16px 16px 16px;
+    margin: 0 12px 16px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     color: white;
+}
+
+.island-expanded label.dim-label {
+    opacity: 0.55;
+}
+
+.island-switcher button {
+    border-radius: 999px;
+    padding: 4px 14px;
+    min-height: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.island-switcher button:checked {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.island-small-button {
+    border-radius: 999px;
+    padding: 2px 12px;
+    min-height: 0;
+    font-size: 12px;
+}
+
+/* Media */
+.media-art {
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.08);
+    min-width: 64px;
+    min-height: 64px;
 }
 
 .media-title {
-    font-family: "Cantarell", "Inter", sans-serif;
     font-weight: 700;
     font-size: 15px;
-    color: white;
 }
 
 .media-artist {
-    font-family: "Cantarell", "Inter", sans-serif;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.7);
+    opacity: 0.7;
 }
 
 .media-control-button {
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
     border-radius: 999px;
-    color: white;
-    font-size: 18px;
-    min-width: 42px;
-    min-height: 42px;
+    min-width: 40px;
+    min-height: 40px;
+    color: inherit;
 }
 
 .media-control-button:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
+.media-play-button {
+    min-width: 48px;
+    min-height: 48px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.media-play-button image {
+    -gtk-icon-size: 20px;
+}
+
+.volume-button {
+    border-radius: 999px;
+    color: inherit;
+}
+
+.volume-scale trough {
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.volume-scale highlight {
+    border-radius: 999px;
+    background-color: white;
+}
+
+.volume-scale slider {
+    min-width: 14px;
+    min-height: 14px;
+    margin: -5px;
+    background-color: white;
+    box-shadow: none;
+}
+
+/* Tasks */
 .task-entry {
-    background: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.08);
     border-radius: 12px;
-    color: white;
-    padding: 8px 12px;
+    color: inherit;
+    padding: 4px 10px;
 }
 
-.task-entry:focus {
-    background: rgba(255, 255, 255, 0.14);
+.task-entry:focus-within {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
-.task-list {
+.task-list,
+.basket-list {
     background: transparent;
+    color: inherit;
+}
+
+.task-list row,
+.basket-list row {
+    border-radius: 10px;
+    padding: 4px 6px;
+}
+
+.task-list row:hover,
+.basket-list row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 .task-completed {
     text-decoration: line-through;
-    color: rgba(255, 255, 255, 0.5);
+    opacity: 0.5;
 }
 
-.task-delete-button {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.6);
+.task-delete-button,
+.basket-action-button {
+    color: inherit;
+    opacity: 0.6;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 999px;
 }
 
 .task-delete-button:hover {
+    opacity: 1;
     color: #ff6b6b;
 }
 
+.basket-action-button:hover {
+    opacity: 1;
+}
+
+/* Basket */
 .basket-drop-area {
-    background: rgba(255, 255, 255, 0.06);
+    background-color: rgba(255, 255, 255, 0.05);
     border: 2px dashed rgba(255, 255, 255, 0.2);
     border-radius: 16px;
-    padding: 20px;
-    color: rgba(255, 255, 255, 0.8);
+    padding: 14px;
 }
 
-.basket-list {
-    background: transparent;
+.basket-size,
+.basket-status {
+    font-size: 11px;
+    opacity: 0.6;
 }
 
-.basket-action-button {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 16px;
+/* Light desktops ---------------------------------------------------- */
+
+window.light .island-pill {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #1c1c1e;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
-.basket-action-button:hover {
-    color: white;
+window.light .island-pill:hover {
+    background-color: white;
 }
 
-/* Light mode override */
-@media (prefers-color-scheme: light) {
-    .island-pill {
-        background-color: rgba(255, 255, 255, 0.9);
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        color: black;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    }
+window.light .pill-badge {
+    background-color: rgba(0, 0, 0, 0.08);
+}
 
-    .island-expanded {
-        background-color: rgba(250, 250, 252, 0.95);
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        color: black;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-    }
+window.light .pill-status:not(.paused) {
+    color: #248a3d;
+}
 
-    .media-title {
-        color: black;
-    }
+window.light .island-expanded {
+    background-color: rgba(250, 250, 252, 0.97);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #1c1c1e;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
 
-    .media-artist {
-        color: rgba(0, 0, 0, 0.6);
-    }
+window.light .island-switcher button:checked,
+window.light .media-play-button,
+window.light .task-entry:focus-within {
+    background-color: rgba(0, 0, 0, 0.08);
+}
 
-    .media-control-button {
-        background: rgba(0, 0, 0, 0.06);
-        color: black;
-    }
+window.light .media-art,
+window.light .task-entry,
+window.light .basket-drop-area,
+window.light .task-list row:hover,
+window.light .basket-list row:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
 
-    .media-control-button:hover {
-        background: rgba(0, 0, 0, 0.12);
-    }
+window.light .media-control-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
 
-    .task-entry {
-        background: rgba(0, 0, 0, 0.05);
-        color: black;
-    }
+window.light .basket-drop-area {
+    border-color: rgba(0, 0, 0, 0.15);
+}
 
-    .task-entry:focus {
-        background: rgba(0, 0, 0, 0.1);
-    }
+window.light .volume-scale trough {
+    background-color: rgba(0, 0, 0, 0.12);
+}
 
-    .task-completed {
-        color: rgba(0, 0, 0, 0.45);
-    }
-
-    .task-delete-button {
-        color: rgba(0, 0, 0, 0.5);
-    }
-
-    .basket-drop-area {
-        background: rgba(0, 0, 0, 0.04);
-        border-color: rgba(0, 0, 0, 0.12);
-        color: rgba(0, 0, 0, 0.75);
-    }
-
-    .basket-action-button {
-        color: rgba(0, 0, 0, 0.6);
-    }
+window.light .volume-scale highlight,
+window.light .volume-scale slider {
+    background-color: #1c1c1e;
 }

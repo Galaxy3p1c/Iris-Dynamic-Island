@@ -9,7 +9,7 @@ Creación de una "Dynamic Island" para escritorios de Linux, compatible con X11 
 ## Core Features
 
 - **Control de Multimedia**:
-  - Control de volumen (subir/bajar). *(pendiente)*
+  - Control de volumen (deslizador, silencio, rueda sobre la píldora) vía wpctl/pactl.
   - Control de reproducción (pausa, siguiente canción).
   - Visualización de metadatos (título y artista) mediante MPRIS.
 - **Lista de Tareas (To-do List)**:
@@ -27,5 +27,7 @@ Creación de una "Dynamic Island" para escritorios de Linux, compatible con X11 
 - Stack: Rust, GTK4, libadwaita, zbus, rusqlite, gtk4-layer-shell.
 - La base de datos SQLite se encuentra en `~/.local/share/dynamic-island/tasks.db`.
 - La cesta de archivos se almacena en `~/.cache/dynamic-island/basket/`.
-- Fases 1–4 del plan de implementación están en desarrollo activo.
+- Fases 1–4 implementadas y probadas (Xvfb/X11 y Sway headless/Wayland).
+- Instalación: `install.sh` (un solo comando; instala dependencias, compila gtk4-layer-shell si falta, Rust, binario, .desktop y autostart).
+- Pruebas: `cargo test` (storage y parseo de volumen).
 - Fase 5 (blur, empaquetado Flatpak/AppImage) está parcialmente iniciada.
