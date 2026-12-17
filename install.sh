@@ -67,18 +67,22 @@ fi
 SUDO=""
 if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; fi
 
+# Evita diálogos interactivos de apt (p. ej. needrestart en Kali/Debian/Ubuntu),
+# que bloquean la instalación cuando el terminal no reenvía las teclas.
+APT_ENV=(env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a NEEDRESTART_SUSPEND=1)
+
 # --------------------------------------------------------------- packages
 HAVE_LAYER_SHELL_PKG=0
 install_packages() {
     if command -v apt-get >/dev/null 2>&1; then
         info "Installing build dependencies (apt)…"
-        $SUDO apt-get update -qq
-        $SUDO apt-get install -y build-essential pkg-config git curl \
+        $SUDO "${APT_ENV[@]}" apt-get update -qq
+        $SUDO "${APT_ENV[@]}" apt-get install -y -q build-essential pkg-config git curl \
             libgtk-4-dev libadwaita-1-dev
         if apt-cache show libgtk4-layer-shell-dev >/dev/null 2>&1; then
-            $SUDO apt-get install -y libgtk4-layer-shell-dev && HAVE_LAYER_SHELL_PKG=1
+            $SUDO "${APT_ENV[@]}" apt-get install -y -q libgtk4-layer-shell-dev && HAVE_LAYER_SHELL_PKG=1
         else
-            $SUDO apt-get install -y meson ninja-build libwayland-dev wayland-protocols || true
+            $SUDO "${APT_ENV[@]}" apt-get install -y -q meson ninja-build libwayland-dev wayland-protocols || true
         fi
     elif command -v dnf >/dev/null 2>&1; then
         info "Installing build dependencies (dnf)…"
